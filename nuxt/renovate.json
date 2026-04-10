@@ -1,0 +1,63 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>nuxt/renovate-config-nuxt",
+    ":pinDevDependencies",
+    ":widenPeerDependencies"
+  ],
+  "baseBranchPatterns": [
+    "main",
+    "4.x",
+    "3.x"
+  ],
+  "ignoreDeps": [
+    "node",
+    "npm"
+  ],
+  "packageRules": [
+    {
+      "groupName": "webpack",
+      "matchPackageNames": [
+        "/webpack/",
+        "/-loader/"
+      ]
+    },
+    {
+      "groupName": "vitest",
+      "matchPackageNames": [
+        "vitest",
+        "/^@vitest//"
+      ]
+    },
+    {
+      "matchBaseBranches": [
+        "main",
+        "4.x",
+        "3.x"
+      ],
+      "ignoreDeps": [
+        "nuxt",
+        "nuxt3",
+        "@nuxt/kit"
+      ]
+    },
+    {
+      "matchBaseBranches": [
+        "4.x",
+        "3.x"
+      ],
+      "groupName": "all dependencies",
+      "groupSlug": "all",
+      "matchPackageNames": [
+        "*"
+      ]
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "postUpdateOptions": [
+      "pnpmDedupe"
+    ],
+    "groupName": "all dependencies",
+    "groupSlug": "all"
+  }
+}
