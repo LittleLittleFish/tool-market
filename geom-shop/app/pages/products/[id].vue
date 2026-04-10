@@ -7,6 +7,9 @@
           <div class="gallery glass-card">
             <img v-if="product.cover_image_url" :src="product.cover_image_url" :alt="product.title" class="cover-image">
             <div v-else class="cover-placeholder">暂无产品图</div>
+            <div class="gallery-float">
+              <span>{{ product.is_official ? '官方精选' : '创作者上新' }}</span>
+            </div>
           </div>
           <div class="tag-row">
             <span v-if="product.is_official" class="pill official">官方策展</span>
@@ -15,12 +18,23 @@
             <span v-if="product.hasSourceResource" class="pill">源码资源</span>
           </div>
           <h1>{{ product.title }}</h1>
+          <p class="hero-copy">这不是一个单独的下载项，而是一份被认真包装的数字产品。先看内容结构，再决定整包或单项购买。</p>
           <div class="desc markdown-body" v-html="renderedDescription" />
         </div>
 
         <aside class="buy-card glass-card">
           <p class="card-kicker">Instant Delivery</p>
           <p class="price">整包：{{ (product.price_cents / 100).toFixed(2) }} 元</p>
+          <div class="stat-grid">
+            <div>
+              <strong>{{ product.resourceCount }}</strong>
+              <span>资源项</span>
+            </div>
+            <div>
+              <strong>{{ product.hasSourceResource ? '含' : '无' }}</strong>
+              <span>源码资源</span>
+            </div>
+          </div>
           <ul class="warn">
             <li v-if="product.hasDeliveryResource">购买后展示完整资源内容，可填写网盘链接、提取码或其他访问说明</li>
             <li v-if="product.hasSourceResource">支持把源码作为独立资源单独配置</li>
@@ -33,8 +47,10 @@
           <div v-if="product.resources.length" class="resource-list">
             <h2>单项购买</h2>
             <div v-for="resource in product.resources" :key="resource.id" class="resource-item">
-              <p class="resource-title">{{ kindText(resource.kind) }}{{ resource.label ? ` · ${resource.label}` : '' }}</p>
-              <p class="resource-price">{{ resource.price_cents > 0 ? `${(resource.price_cents / 100).toFixed(2)} 元` : '未设置价格' }}</p>
+              <div class="resource-meta">
+                <p class="resource-title">{{ kindText(resource.kind) }}{{ resource.label ? ` · ${resource.label}` : '' }}</p>
+                <p class="resource-price">{{ resource.price_cents > 0 ? `${(resource.price_cents / 100).toFixed(2)} 元` : '未设置价格' }}</p>
+              </div>
               <div class="resource-actions">
                 <button type="button" class="ghost-btn" :disabled="resource.price_cents < 1" @click="addResourceToCart(resource.id)">
                   加入购物车
@@ -212,14 +228,20 @@ async function buyResource (productResourceId: string) {
   line-height: 0.95;
   color: var(--accent-strong);
 }
+.hero-copy {
+  margin: 0.85rem 0 0;
+  max-width: 42rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
 .desc {
   line-height: 1.6;
   margin: 1.2rem 0 0;
 }
 .official {
-  background: rgba(49, 87, 76, 0.12);
+  background: rgba(109, 86, 201, 0.12);
   color: var(--accent-strong);
-  border-color: rgba(49, 87, 76, 0.14);
+  border-color: rgba(109, 86, 201, 0.14);
 }
 .hero {
   display: grid;
@@ -236,13 +258,17 @@ async function buyResource (productResourceId: string) {
 .gallery {
   margin-bottom: 1.15rem;
   padding: 0.9rem;
+  position: relative;
+  overflow: hidden;
 }
 .cover-image,
 .cover-placeholder {
   width: 100%;
   max-height: 28rem;
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgba(49, 87, 76, 0.06), rgba(159, 124, 55, 0.08));
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.52), transparent 35%),
+    linear-gradient(135deg, rgba(111, 92, 242, 0.1), rgba(255, 211, 118, 0.18));
 }
 .cover-image {
   object-fit: cover;
@@ -254,10 +280,53 @@ async function buyResource (productResourceId: string) {
   min-height: 16rem;
   color: var(--muted);
 }
+.gallery-float {
+  position: absolute;
+  left: 1.6rem;
+  bottom: 1.6rem;
+}
+.gallery-float span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(109, 86, 201, 0.12);
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: 0 12px 24px rgba(88, 67, 135, 0.14);
+}
 .buy-card {
   position: sticky;
   top: 1rem;
-  padding: 1.25rem;
+  padding: 1.3rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 241, 255, 0.9));
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-grid div {
+  padding: 0.85rem 0.9rem;
+  border-radius: 18px;
+  background: rgba(109, 86, 201, 0.08);
+}
+.stat-grid strong,
+.stat-grid span {
+  display: block;
+}
+.stat-grid strong {
+  font-size: 1.05rem;
+}
+.stat-grid span {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 .warn {
   color: var(--muted);
@@ -271,13 +340,13 @@ async function buyResource (productResourceId: string) {
 }
 .buy-btn {
   flex: 1;
-  padding: 0.75rem 1rem;
-  background: var(--surface-ink);
-  color: #f8f4ed;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(135deg, #6f5cf2, #4f8cff);
+  color: #fff;
   border: none;
   border-radius: 999px;
   font-weight: 600;
-  box-shadow: 0 16px 28px rgba(23, 23, 23, 0.14);
+  box-shadow: 0 16px 28px rgba(90, 104, 240, 0.24);
 }
 .primary-actions,
 .resource-actions {
@@ -287,10 +356,10 @@ async function buyResource (productResourceId: string) {
 .cart-btn,
 .ghost-btn {
   flex: 1;
-  padding: 0.75rem 1rem;
+  padding: 0.85rem 1rem;
   border-radius: 999px;
-  border: 1px solid rgba(49, 87, 76, 0.16);
-  background: rgba(49, 87, 76, 0.08);
+  border: 1px solid rgba(109, 86, 201, 0.16);
+  background: rgba(109, 86, 201, 0.08);
   color: var(--accent-strong);
   font-weight: 600;
 }
@@ -304,12 +373,18 @@ async function buyResource (productResourceId: string) {
 }
 .resource-list {
   margin-top: 1rem;
-  border-top: 1px solid rgba(58, 48, 36, 0.08);
+  border-top: 1px solid rgba(109, 86, 201, 0.08);
   padding-top: 1rem;
 }
 .resource-item {
-  padding: 0.85rem 0;
-  border-bottom: 1px solid rgba(58, 48, 36, 0.06);
+  padding: 0.95rem 0;
+  border-bottom: 1px solid rgba(109, 86, 201, 0.06);
+}
+.resource-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
 }
 .resource-title,
 .resource-price {
@@ -324,7 +399,7 @@ async function buyResource (productResourceId: string) {
   margin-top: 1.2rem;
 }
 .markdown-body :deep(code) {
-  background: rgba(23, 23, 23, 0.05);
+  background: rgba(109, 86, 201, 0.08);
   padding: 0.15rem 0.32rem;
   border-radius: 8px;
 }
@@ -349,9 +424,9 @@ button {
     display: grid;
     grid-template-columns: 5.5rem 1fr 1fr;
     gap: 0;
-    background: rgba(255, 252, 247, 0.92);
-    border-top: 1px solid rgba(58, 48, 36, 0.08);
-    box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.92);
+    border-top: 1px solid rgba(109, 86, 201, 0.08);
+    box-shadow: 0 -8px 26px rgba(88, 67, 135, 0.12);
     backdrop-filter: blur(14px);
   }
   .mobile-cart,
@@ -371,12 +446,17 @@ button {
     background: transparent;
   }
   .mobile-add {
-    background: rgba(49, 87, 76, 0.08);
+    background: rgba(109, 86, 201, 0.08);
     color: var(--accent-strong);
   }
   .mobile-buy {
-    background: var(--surface-ink);
-    color: #f8f4ed;
+    background: linear-gradient(135deg, #6f5cf2, #4f8cff);
+    color: #fff;
+  }
+  .resource-meta,
+  .resource-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 </style>

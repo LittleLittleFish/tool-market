@@ -1,5 +1,7 @@
 <template>
   <div class="shell">
+    <div class="shell-orb orb-a" />
+    <div class="shell-orb orb-b" />
     <header class="nav-shell">
       <div class="nav">
         <NuxtLink to="/" class="brand">
@@ -140,6 +142,30 @@ provide('refreshMe', refreshMe)
 <style scoped>
 .shell {
   position: relative;
+  overflow: clip;
+  min-height: 100vh;
+}
+.shell-orb {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  filter: blur(10px);
+  opacity: 0.7;
+}
+.orb-a {
+  top: 5.5rem;
+  left: -3rem;
+  width: 12rem;
+  height: 12rem;
+  background: radial-gradient(circle, rgba(255, 196, 167, 0.6), transparent 70%);
+}
+.orb-b {
+  right: -1rem;
+  top: 18rem;
+  width: 14rem;
+  height: 14rem;
+  background: radial-gradient(circle, rgba(184, 216, 255, 0.54), transparent 68%);
 }
 .nav-shell {
   position: sticky;
@@ -154,12 +180,13 @@ provide('refreshMe', refreshMe)
   gap: 1rem;
   max-width: 74rem;
   margin: 0 auto;
-  padding: 0.9rem 1.2rem;
-  border: 1px solid rgba(58, 48, 36, 0.1);
-  border-radius: 22px;
-  background: rgba(255, 252, 247, 0.76);
+  padding: 0.95rem 1.2rem;
+  border: 1px solid rgba(109, 86, 201, 0.12);
+  border-radius: 26px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(246, 241, 255, 0.8));
   backdrop-filter: blur(18px);
-  box-shadow: 0 18px 40px rgba(33, 27, 21, 0.08);
+  box-shadow: 0 18px 44px rgba(90, 70, 140, 0.12);
 }
 .brand {
   display: inline-flex;
@@ -174,12 +201,13 @@ provide('refreshMe', refreshMe)
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--surface-ink), #31463f);
-  color: #f7f3ec;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #6f5cf2, #4ecdc4);
+  color: #fff;
   font-family: "Iowan Old Style", Georgia, serif;
   font-size: 1.05rem;
   letter-spacing: 0.06em;
+  box-shadow: 0 14px 24px rgba(93, 84, 234, 0.24);
 }
 .brand-copy {
   display: flex;
@@ -213,18 +241,21 @@ provide('refreshMe', refreshMe)
   border-radius: 999px;
   color: var(--muted);
   text-decoration: none;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 .links :deep(a:hover),
 .links :deep(a.router-link-active) {
-  background: rgba(49, 87, 76, 0.1);
+  background: rgba(109, 86, 201, 0.12);
   color: var(--accent-strong);
   transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px rgba(109, 86, 201, 0.08);
 }
 .main {
   max-width: 74rem;
   margin: 0 auto;
   padding: 1.4rem 1.25rem 4rem;
+  position: relative;
+  z-index: 1;
 }
 .foot {
   max-width: 74rem;
@@ -236,6 +267,8 @@ provide('refreshMe', refreshMe)
   align-items: flex-end;
   color: var(--muted);
   font-size: 0.9rem;
+  position: relative;
+  z-index: 1;
 }
 .foot-title,
 .foot-copy {
@@ -267,7 +300,7 @@ provide('refreshMe', refreshMe)
   align-items: center;
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
-  background: rgba(49, 87, 76, 0.12);
+  background: rgba(109, 86, 201, 0.12);
   color: var(--accent-strong);
   font-weight: 600;
 }
@@ -290,11 +323,12 @@ provide('refreshMe', refreshMe)
   height: 1.1rem;
   padding: 0 0.3rem;
   border-radius: 999px;
-  background: var(--surface-ink);
-  color: #f8f4ed;
+  background: linear-gradient(135deg, #ff8a65, #ffcd73);
+  color: #5e3310;
   font-size: 0.72rem;
   line-height: 1.1rem;
   text-align: center;
+  font-weight: 700;
 }
 @media (max-width: 720px) {
   .nav-shell {
