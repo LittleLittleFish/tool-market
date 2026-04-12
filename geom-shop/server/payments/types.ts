@@ -19,11 +19,23 @@ export interface CreatePaymentResult {
   prepayId?: string
   qrCodeUrl?: string
   mwebUrl?: string
+  redirectUrl?: string
+  raw?: Record<string, unknown>
+}
+
+export interface PaymentNotificationResult {
+  ok: boolean
+  channel: PaymentChannel
+  referenceType: 'order' | 'batch' | null
+  referenceId: number | null
+  amountCents?: number
+  outTradeNo?: string
+  externalTradeNo?: string
   raw?: Record<string, unknown>
 }
 
 export interface PaymentProvider {
   createPayment (event: H3Event, input: CreatePaymentInput): Promise<CreatePaymentResult>
   /** Async notify body (raw string or Buffer); return true if order was handled */
-  handleNotify (event: H3Event, rawBody: string | Buffer): Promise<{ orderId: number | null, ok: boolean }>
+  handleNotify (event: H3Event, rawBody: string | Buffer): Promise<PaymentNotificationResult>
 }

@@ -12,7 +12,12 @@ export function createMockProvider (): PaymentProvider {
       }
     },
     async handleNotify () {
-      return { orderId: null, ok: false }
+      return {
+        ok: false,
+        channel: 'mock',
+        referenceType: null,
+        referenceId: null,
+      }
     },
   }
 }

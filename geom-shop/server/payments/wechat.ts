@@ -21,7 +21,12 @@ export function createWechatProvider (): PaymentProvider {
     },
     async handleNotify (_event: H3Event, _rawBody: string | Buffer) {
       // TODO: 验签、解密、幂等更新订单
-      return { orderId: null, ok: false }
+      return {
+        ok: false,
+        channel: 'wechat',
+        referenceType: null,
+        referenceId: null,
+      }
     },
   }
 }

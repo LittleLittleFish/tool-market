@@ -2,6 +2,7 @@ import { initDatabase, getDb } from '../../utils/db'
 import { resolveDatabasePath } from '../../utils/paths'
 import { requireUser } from '../../utils/http'
 import { getPaymentProvider } from '../../payments'
+import { getPaymentBaseUrl } from '../../utils/payment-base-url'
 import type { PaymentChannel } from '../../payments'
 
 export default defineEventHandler(async (event) => {
@@ -83,9 +84,7 @@ export default defineEventHandler(async (event) => {
     referenceId = batch.id
   }
 
-  const proto = getHeader(event, 'x-forwarded-proto') || 'http'
-  const host = getHeader(event, 'host') || 'localhost:3000'
-  const base = `${proto}://${host}`
+  const base = getPaymentBaseUrl(event)
 
   const provider = getPaymentProvider(channel)
   const result = await provider.createPayment(event, {

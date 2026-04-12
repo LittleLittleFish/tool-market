@@ -1,26 +1,73 @@
 import { createError } from 'h3'
 import type { H3Event } from 'h3'
 import type { CreatePaymentInput, CreatePaymentResult, PaymentProvider } from './types'
+import {
+  amountYuanToCents,
+  buildAlipayRedirectUrl,
+  isSuccessfulAlipayStatus,
+  parseReferenceParam,
+  readAlipayCallbackParams,
+  verifyAlipayCallback,
+} from './alipay-epay'
 
-/** Placeholder until ALIPAY_* 参数就绪 */
 export function createAlipayProvider (): PaymentProvider {
   return {
-    async createPayment (_event: H3Event, input: CreatePaymentInput): Promise<CreatePaymentResult> {
-      const configured = Boolean(process.env.ALIPAY_APP_ID && process.env.ALIPAY_PRIVATE_KEY)
-      if (!configured) {
-        throw createError({
-          statusCode: 503,
-          statusMessage: '支付宝未配置：请设置 ALIPAY_APP_ID / ALIPAY_PRIVATE_KEY 等',
-        })
-      }
+    async createPayment (event: H3Event, input: CreatePaymentInput): Promise<CreatePaymentResult> {
+      const redirectUrl = buildAlipayRedirectUrl(event, input)
+
       return {
         channel: 'alipay',
-        mwebUrl: 'https://example.invalid/alipay-placeholder',
-        raw: { referenceType: input.referenceType, referenceId: input.referenceId },
+        redirectUrl,
+        mwebUrl: redirectUrl,
+        raw: {
+          referenceType: input.referenceType,
+          referenceId: input.referenceId,
+        },
       }
     },
-    async handleNotify (_event: H3Event, _rawBody: string | Buffer) {
-      return { orderId: null, ok: false }
+    async handleNotify (event: H3Event, rawBody: string | Buffer) {
+      const params = readAlipayCallbackParams(event, rawBody)
+      if (!params) {
+        return {
+          ok: false,
+          channel: 'alipay',
+          referenceType: null,
+          referenceId: null,
+        }
+      }
+
+      if (params.type !== 'alipay' || !verifyAlipayCallback(params) || !isSuccessfulAlipayStatus(params.trade_status)) {
+        return {
+          ok: false,
+          channel: 'alipay',
+          referenceType: null,
+          referenceId: null,
+          raw: params,
+        }
+      }
+
+      const reference = parseReferenceParam(params.param)
+      const amountCents = amountYuanToCents(params.money)
+      if (!reference || amountCents == null) {
+        return {
+          ok: false,
+          channel: 'alipay',
+          referenceType: null,
+          referenceId: null,
+          raw: params,
+        }
+      }
+
+      return {
+        ok: true,
+        channel: 'alipay',
+        referenceType: reference.referenceType,
+        referenceId: reference.referenceId,
+        amountCents,
+        outTradeNo: params.out_trade_no,
+        externalTradeNo: params.trade_no,
+        raw: params,
+      }
     },
   }
 }

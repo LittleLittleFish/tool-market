@@ -41,8 +41,8 @@
         <section class="glass-card action-card">
           <p class="label">支付动作</p>
           <div v-if="batch.status === 'pending'" class="box">
-            <p>确认后直接完成模拟支付。付款成功后，该支付单下全部项目都会一并到账。</p>
-            <button type="button" :disabled="busy" class="primary large" @click="payNow">立即支付 {{ (batch.amount_cents / 100).toFixed(2) }} 元</button>
+            <p>确认后跳转到支付宝收银台。付款成功后，该支付单下全部项目都会一并到账。</p>
+            <button type="button" :disabled="busy" class="primary large" @click="payNow">使用支付宝支付 {{ (batch.amount_cents / 100).toFixed(2) }} 元</button>
             <p v-if="hint" class="hint">{{ hint }}</p>
           </div>
 
@@ -92,20 +92,31 @@ async function load () {
 
 onMounted(load)
 
+watch(() => route.query.payment, (payment) => {
+  if (payment === 'success') {
+    hint.value = '支付宝支付已完成。'
+    void load()
+  }
+  else if (payment === 'failed') {
+    hint.value = '支付宝回跳已到达，但支付未确认成功。'
+  }
+}, { immediate: true })
+
 async function payNow () {
   busy.value = true
   hint.value = ''
   try {
-    await $fetch('/api/payments/create', {
+    const result = await $fetch<{ payment: { redirectUrl?: string, mwebUrl?: string } }>('/api/payments/create', {
       method: 'POST',
-      body: { batchId: Number(batchId.value), channel: 'mock' },
+      body: { batchId: Number(batchId.value), channel: 'alipay' },
     })
-    await $fetch('/api/payments/mock/complete', {
-      method: 'POST',
-      body: { batchId: Number(batchId.value) },
-    })
-    await load()
-    hint.value = '支付成功，已为你解锁本次购买内容。'
+
+    const redirectUrl = result.payment.redirectUrl || result.payment.mwebUrl
+    if (!redirectUrl) {
+      throw new Error('未获取到支付宝跳转地址')
+    }
+
+    await navigateTo(redirectUrl, { external: true })
   }
   catch (error: unknown) {
     hint.value = error instanceof Error ? error.message : '失败'

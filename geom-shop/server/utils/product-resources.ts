@@ -96,11 +96,16 @@ export function decodeProductResources (row: ProductResourceRow, secret: string)
   }
 
   const sourceParts: string[] = []
-  if (row.encrypted_source_note) {
-    sourceParts.push(decryptField(row.encrypted_source_note, secret))
+  try {
+    if (row.encrypted_source_note) {
+      sourceParts.push(decryptField(row.encrypted_source_note, secret))
+    }
+    if (row.encrypted_source_url) {
+      sourceParts.push(decryptField(row.encrypted_source_url, secret))
+    }
   }
-  if (row.encrypted_source_url) {
-    sourceParts.push(decryptField(row.encrypted_source_url, secret))
+  catch {
+    sourceParts.length = 0
   }
 
   if (sourceParts.length) {
